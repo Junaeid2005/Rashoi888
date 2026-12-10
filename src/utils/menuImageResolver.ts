@@ -10,15 +10,16 @@ const breadsImg = '/images/rashoi_naan_breads_1794141835693.jpg';
 const feastImg = '/images/rashoi_hero_cuisine_1794139786997.jpg';
 
 export interface DishVisualMeta {
-  imageUrl: string;
+  imageUrl: string | null;
   spiceLevel: 'mild' | 'medium' | 'hot';
   pairing: string;
   tags: string[];
 }
 
 /**
- * Resolves high-resolution culinary photography and culinary metadata
- * for every dish in Rashoi's repertoire.
+ * Resolves dish culinary metadata and returns photos only for explicitly
+ * uploaded admin images or the retained showcase dishes (Chicken Tikka,
+ * Prawn Puree, Thali items, and Sheek Kebab).
  */
 export function getDishVisualMeta(dish: {
   id: string;
@@ -28,82 +29,23 @@ export function getDishVisualMeta(dish: {
   imageUrl?: string;
   isVegetarian?: boolean;
 }): DishVisualMeta {
-  const nameLower = dish.name.toLowerCase();
-  const catLower = (dish.categoryName || dish.categoryId || '').toLowerCase();
+  const nameLower = dish.name.trim().toLowerCase();
+  const catLower = (dish.categoryName || dish.categoryId || '').trim().toLowerCase();
 
-  // If dish has a user-defined/admin image and it's valid, resolve that
-  let resolvedImage = dish.imageUrl ? resolveAssetUrl(dish.imageUrl) : undefined;
+  // Always honor an explicit admin-uploaded or custom dish image URL
+  let resolvedImage: string | null =
+    dish.imageUrl && dish.imageUrl.trim() ? resolveAssetUrl(dish.imageUrl) : null;
 
-  // Otherwise, intelligently map to corresponding gourmet food photograph
+  // Otherwise, only show default stock photos for Chicken Tikka, Prawn Puree, Thali items, and Sheek Kebab
   if (!resolvedImage) {
-    // 1. Seafood dishes
-    if (
-      nameLower.includes('prawn') ||
-      nameLower.includes('seabass') ||
-      nameLower.includes('fish') ||
-      nameLower.includes('trout') ||
-      nameLower.includes('chada') ||
-      nameLower.includes('mass')
-    ) {
+    if (nameLower === 'prawn puree') {
       resolvedImage = seafoodImg;
-    }
-    // 2. Biriyani
-    else if (catLower.includes('biriyani') || nameLower.includes('biriyani')) {
-      resolvedImage = biriyaniImg;
-    }
-    // 3. Tandoori & grilled meats/tikkas/kebabs
-    else if (
-      catLower.includes('tandoori') ||
-      nameLower.includes('tikka') ||
-      nameLower.includes('kebab') ||
-      nameLower.includes('chops') ||
-      nameLower.includes('shashlik') ||
-      nameLower.includes('grill')
-    ) {
-      resolvedImage = tandoorImg;
-    }
-    // 4. Artisanal Naan, breads & sundries
-    else if (
-      catLower.includes('sundries') ||
-      nameLower.includes('naan') ||
-      nameLower.includes('roti') ||
-      nameLower.includes('paratha') ||
-      nameLower.includes('popadom') ||
-      nameLower.includes('chutney')
-    ) {
-      resolvedImage = breadsImg;
-    }
-    // 5. Thali & Vegetarian side platters
-    else if (
-      catLower.includes('thali') ||
-      catLower.includes('vegetable') ||
-      nameLower.includes('thali') ||
-      nameLower.includes('dall') ||
-      nameLower.includes('aloo') ||
-      nameLower.includes('sag') ||
-      nameLower.includes('paneer')
-    ) {
+    } else if (catLower.includes('thali') || nameLower.includes('thali')) {
       resolvedImage = thaliImg;
-    }
-    // 6. Appetisers
-    else if (catLower.includes('appetiser')) {
-      if (nameLower.includes('tikka') || nameLower.includes('kebab') || nameLower.includes('chops')) {
-        resolvedImage = tandoorImg;
-      } else {
-        resolvedImage = appetiserImg;
-      }
-    }
-    // 7. Rice dishes
-    else if (catLower.includes('rice') || nameLower.includes('rice')) {
-      resolvedImage = biriyaniImg;
-    }
-    // 8. Sunday special feast
-    else if (catLower.includes('sunday') || nameLower.includes('sunday')) {
-      resolvedImage = feastImg;
-    }
-    // 9. Curries (Balti, Hash, Keema, Korai, Specials, Classics)
-    else {
-      resolvedImage = curryImg;
+    } else if (nameLower === 'chicken tikka' || nameLower.startsWith('sheek kebab')) {
+      resolvedImage = tandoorImg;
+    } else {
+      resolvedImage = null;
     }
   }
 
@@ -155,7 +97,7 @@ export function getDishVisualMeta(dish: {
   if (spiceLevel === 'mild') tags.push('Mild & Creamy');
 
   return {
-    imageUrl: resolvedImage || curryImg,
+    imageUrl: resolvedImage,
     spiceLevel,
     pairing,
     tags,

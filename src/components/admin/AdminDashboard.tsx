@@ -674,20 +674,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
   const handleSaveMenuItem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
+    const itemToSave: MenuItem = {
+      ...editingItem,
+      name: editingItem.name.trim(),
+      imageUrl: editingItem.imageUrl ? editingItem.imageUrl.trim() : '',
+    };
     try {
-      await saveMenuItem(editingItem);
+      await saveMenuItem(itemToSave);
       setMenuItems((prev) => {
-        const idx = prev.findIndex((i) => i.id === editingItem.id);
+        const idx = prev.findIndex((i) => i.id === itemToSave.id);
         if (idx > -1) {
           const next = [...prev];
-          next[idx] = editingItem;
+          next[idx] = itemToSave;
           return next;
         }
-        return [...prev, editingItem];
+        return [...prev, itemToSave];
       });
       setEditingItem(null);
       setIsAddingItem(false);
-      triggerToast(`Saved dish "${editingItem.name}"`);
+      triggerToast(`Saved dish "${itemToSave.name}"`);
     } catch (err) {
       alert('Failed to save menu item');
     }
@@ -1391,19 +1396,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
                   {menuItems.filter((item) => item.categoryId !== 'classic-dishes').map((item) => (
                     <tr key={item.id} className="hover:bg-[#292025]/50">
                       <td className="py-3 px-4">
-                        <div className="w-12 h-12 rounded-lg overflow-hidden bg-[#161114] border border-[#A51C30]/30 shrink-0 relative">
-                          <img
-                            src={item.imageUrl ? resolveAssetUrl(item.imageUrl) : getDishVisualMeta(item).imageUrl}
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/images/rashoi_signature_dish_1794139812970.jpg';
-                            }}
-                          />
-                          {item.imageUrl && (
-                            <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black" title="Custom photo added" />
-                          )}
-                        </div>
+                        {(() => {
+                          const thumbUrl = item.imageUrl
+                            ? resolveAssetUrl(item.imageUrl)
+                            : getDishVisualMeta(item).imageUrl;
+                          return (
+                            <div className="w-12 h-12 rounded-lg overflow-hidden bg-[#161114] border border-[#A51C30]/30 shrink-0 relative flex items-center justify-center">
+                              {thumbUrl ? (
+                                <img
+                                  src={thumbUrl}
+                                  alt={item.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <ImageIcon className="w-4 h-4 text-[#858078]/60" aria-label="No photo" />
+                              )}
+                              {item.imageUrl && (
+                                <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black" title="Custom photo added" />
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="py-3 px-4 font-semibold text-[#F5F1EA]">
                         {item.name}
@@ -1483,12 +1496,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
                     />
                   </div>
 
-                  {/* Dish Photo Upload & Preview Section */}
+                  {/* Dish Photo Upload & Preview Section (Optional) */}
                   <div className="p-3.5 rounded-xl bg-[#161114] border border-[#262626] space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="uppercase text-[#858078] font-semibold text-[11px] flex items-center space-x-1.5">
                         <ImageIcon className="w-3.5 h-3.5 text-[#E23D5B]" />
-                        <span>Dish Photo</span>
+                        <span>Dish Photo (Optional)</span>
                       </label>
                       {editingItem.imageUrl && (
                         <button
@@ -1503,21 +1516,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
 
                     <div className="flex items-start space-x-3.5">
                       {/* Photo Preview */}
-                      <div className="w-20 h-20 rounded-xl overflow-hidden border border-[#A51C30]/40 bg-[#1F181C] shrink-0 relative group">
-                        <img
-                          src={editingItem.imageUrl ? resolveAssetUrl(editingItem.imageUrl) : getDishVisualMeta(editingItem).imageUrl}
-                          alt="Dish Preview"
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = '/images/rashoi_signature_dish_1794139812970.jpg';
-                          }}
-                        />
-                        {editingItem.imageUrl && (
-                          <span className="absolute bottom-1 right-1 bg-emerald-950 text-emerald-300 text-[9px] px-1.5 py-0.5 rounded font-mono font-bold border border-emerald-500/40">
-                            Custom
-                          </span>
-                        )}
-                      </div>
+                      {(() => {
+                        const previewUrl = editingItem.imageUrl
+                          ? resolveAssetUrl(editingItem.imageUrl)
+                          : getDishVisualMeta(editingItem).imageUrl;
+                        return (
+                          <div className="w-20 h-20 rounded-xl overflow-hidden border border-[#A51C30]/40 bg-[#1F181C] shrink-0 relative group flex flex-col items-center justify-center text-center">
+                            {previewUrl ? (
+                              <img
+                                src={previewUrl}
+                                alt="Dish Preview"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <>
+                                <ImageIcon className="w-5 h-5 text-[#858078]" />
+                                <span className="text-[9px] text-[#858078] mt-1">No Photo</span>
+                              </>
+                            )}
+                            {editingItem.imageUrl && (
+                              <span className="absolute bottom-1 right-1 bg-emerald-950 text-emerald-300 text-[9px] px-1.5 py-0.5 rounded font-mono font-bold border border-emerald-500/40">
+                                Custom
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* Upload / URL Options */}
                       <div className="flex-1 space-y-2">
@@ -1542,14 +1566,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
                             />
                           </label>
                           <p className="text-[10px] text-[#858078] mt-1">
-                            JPG, PNG, or WEBP (auto-compressed for fast loading)
+                            Optional: Leave empty to add/keep this dish without a photo, or upload JPG/PNG/WEBP anytime later.
                           </p>
                         </div>
 
                         <div>
                           <input
                             type="text"
-                            placeholder="Or paste image URL (https://...)"
+                            placeholder="Or paste optional image URL (https://...)"
                             value={editingItem.imageUrl || ''}
                             onChange={(e) => setEditingItem({ ...editingItem, imageUrl: e.target.value })}
                             className="w-full px-3 py-1.5 rounded bg-[#1F181C] border border-[#262626] text-[#F5F1EA] text-xs focus:border-[#A51C30]"

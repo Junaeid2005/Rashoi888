@@ -122,29 +122,60 @@ export const ClassicDishModal: React.FC<ClassicDishModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Image & Dish Title */}
-        <div className="relative h-40 sm:h-48 w-full overflow-hidden shrink-0 bg-[#0D0D0D]">
-          <img
-            src={visualMeta.imageUrl}
-            alt={pricing.dishName}
-            className="w-full h-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#140F12] via-[#140F12]/45 to-black/35" />
+        {visualMeta.imageUrl ? (
+          <div className="relative h-40 sm:h-48 w-full overflow-hidden shrink-0 bg-[#0D0D0D]">
+            <img
+              src={visualMeta.imageUrl}
+              alt={pricing.dishName}
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#140F12] via-[#140F12]/45 to-black/35" />
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-3.5 right-3.5 z-20 p-2 rounded-full bg-black/65 text-[#D4CDC5] hover:text-white hover:bg-[#800020] transition-colors cursor-pointer"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute top-3.5 right-3.5 z-20 p-2 rounded-full bg-black/65 text-[#D4CDC5] hover:text-white hover:bg-[#800020] transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
 
-          <div className="absolute bottom-3.5 left-5 right-5 flex items-end justify-between gap-3">
+            <div className="absolute bottom-3.5 left-5 right-5 flex items-end justify-between gap-3">
+              <div>
+                <span className="text-[10px] tracking-widest uppercase font-mono text-[#F5B8C3] font-semibold">
+                  Classic Dishes
+                </span>
+                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+                  {pricing.dishName}
+                </h3>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="text-[10px] uppercase tracking-wider text-[#F5B8C3] block font-mono">
+                  {totalSelectedItems > 0
+                    ? `${totalSelectedItems} item${totalSelectedItems > 1 ? 's' : ''} selected`
+                    : 'Price Range'}
+                </span>
+                <span className="font-serif text-xl sm:text-2xl font-bold text-white">
+                  {totalSelectedItems > 0 ? `£${totalSelectedPrice.toFixed(2)}` : priceRangeText}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative p-5 pr-14 border-b border-[#2D2228] bg-[#191216] shrink-0 flex items-end justify-between gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute top-4 right-4 z-20 p-2 rounded-full bg-[#241B20] text-[#D4CDC5] hover:text-white hover:bg-[#800020] transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
             <div>
               <span className="text-[10px] tracking-widest uppercase font-mono text-[#F5B8C3] font-semibold">
                 Classic Dishes
               </span>
-              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight mt-0.5">
                 {pricing.dishName}
               </h3>
             </div>
@@ -159,7 +190,7 @@ export const ClassicDishModal: React.FC<ClassicDishModalProps> = ({
               </span>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Scrollable Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">

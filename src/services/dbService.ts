@@ -235,7 +235,7 @@ export async function getMenuItems(): Promise<MenuItem[]> {
 
 export async function saveMenuItem(item: MenuItem): Promise<void> {
   try {
-    await setDoc(doc(db, MENU_ITEMS_COL, item.id), item);
+    await setDoc(doc(db, MENU_ITEMS_COL, item.id), cleanFirestorePayload(item));
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `${MENU_ITEMS_COL}/${item.id}`);
   }

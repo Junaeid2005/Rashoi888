@@ -51,45 +51,72 @@ export const SignatureDishes: React.FC<SignatureDishesProps> = ({ dishes, onView
                 className="group rounded-2xl overflow-hidden bg-[#1F181C] border border-[#A51C30]/25 hover:border-[#E23D5B]/60 transition-all duration-300 shadow-xl flex flex-col justify-between hover:-translate-y-1"
               >
                 <div>
-                  {/* Image */}
-                  <div className="relative h-56 overflow-hidden bg-[#161013]">
-                    <img
-                      src={imgSrc}
-                      alt={dish.name}
-                      className="w-full h-full object-cover transform group-hover:scale-106 transition-transform duration-500 brightness-95"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#1F181C] via-transparent to-black/30" />
+                  {/* Image (shown only if dish has a photo) */}
+                  {imgSrc ? (
+                    <div className="relative h-56 overflow-hidden bg-[#161013]">
+                      <img
+                        src={imgSrc}
+                        alt={dish.name}
+                        className="w-full h-full object-cover transform group-hover:scale-106 transition-transform duration-500 brightness-95"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#1F181C] via-transparent to-black/30" />
 
-                    {/* Badges */}
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      {dish.isVegetarian && (
-                        <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 backdrop-blur-sm">
-                          <Leaf className="w-3 h-3" />
-                          <span>Vegetarian</span>
+                      {/* Badges */}
+                      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                        {dish.isVegetarian && (
+                          <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 backdrop-blur-sm">
+                            <Leaf className="w-3 h-3" />
+                            <span>Vegetarian</span>
+                          </span>
+                        )}
+                        {dish.isChefsSpecial && (
+                          <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#800020]/90 text-white border border-[#A51C30]/50 backdrop-blur-sm">
+                            <Sparkles className="w-3 h-3" />
+                            <span>Chef's Special</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="absolute bottom-3 right-3">
+                        <span className="font-serif text-xl font-bold text-white bg-black/80 px-3 py-1 rounded-lg border border-[#A51C30]/40 shadow">
+                          £{dish.price.toFixed(2)}
                         </span>
-                      )}
-                      {dish.isChefsSpecial && (
-                        <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#800020]/90 text-white border border-[#A51C30]/50 backdrop-blur-sm">
-                          <Sparkles className="w-3 h-3" />
-                          <span>Chef's Special</span>
-                        </span>
-                      )}
+                      </div>
                     </div>
-
-                    <div className="absolute bottom-3 right-3">
-                      <span className="font-serif text-xl font-bold text-white bg-black/80 px-3 py-1 rounded-lg border border-[#A51C30]/40 shadow">
+                  ) : (
+                    <div className="px-6 pt-6 flex items-start justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] tracking-wider uppercase text-[#E23D5B] font-mono font-semibold">
+                          {dish.categoryName}
+                        </span>
+                        {dish.isVegetarian && (
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+                            <Leaf className="w-3 h-3" />
+                            <span>Vegetarian</span>
+                          </span>
+                        )}
+                        {dish.isChefsSpecial && (
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#800020]/80 text-white border border-[#A51C30]/50">
+                            <Sparkles className="w-3 h-3" />
+                            <span>Chef's Special</span>
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-serif text-xl font-bold text-white shrink-0">
                         £{dish.price.toFixed(2)}
                       </span>
                     </div>
-                  </div>
+                  )}
 
                   {/* Card Content */}
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] tracking-wider uppercase text-[#E23D5B] font-mono font-semibold">
-                        {dish.categoryName}
-                      </span>
-                    </div>
+                  <div className={imgSrc ? 'p-6' : 'px-6 pt-3 pb-4'}>
+                    {imgSrc && (
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[10px] tracking-wider uppercase text-[#E23D5B] font-mono font-semibold">
+                          {dish.categoryName}
+                        </span>
+                      </div>
+                    )}
 
                     <h3 className="font-serif text-xl font-bold text-[#FFFFFF] group-hover:text-[#F5B8C3] transition-colors">
                       {dish.name}

@@ -548,58 +548,88 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                       key={entry.id}
                       className="dish-card rounded-2xl overflow-hidden flex flex-col justify-between group shadow-xl"
                     >
-                      {/* Dish Culinary Photo */}
-                      <div
-                        onClick={() =>
-                          openClassicModal({
-                            pricing,
-                            description,
-                            visualMeta,
-                          })
-                        }
-                        className="relative h-48 overflow-hidden cursor-pointer bg-[#0D0D0D]"
-                      >
-                        <img
-                          src={visualMeta.imageUrl}
-                          alt={pricing.dishName}
-                          className="w-full h-full object-cover object-center transform group-hover:scale-106 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/30" />
+                      {/* Dish Culinary Photo (shown only if dish has a photo) */}
+                      {visualMeta.imageUrl ? (
+                        <div
+                          onClick={() =>
+                            openClassicModal({
+                              pricing,
+                              description,
+                              visualMeta,
+                            })
+                          }
+                          className="relative h-48 overflow-hidden cursor-pointer bg-[#0D0D0D]"
+                        >
+                          <img
+                            src={visualMeta.imageUrl}
+                            alt={pricing.dishName}
+                            className="w-full h-full object-cover object-center transform group-hover:scale-106 transition-transform duration-500"
+                            loading="lazy"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/30" />
 
-                        {/* Overlaid Badges */}
-                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                          <span className="text-[10px] tracking-widest uppercase font-mono font-semibold px-2.5 py-0.5 rounded-full bg-black/75 text-[#FFFFFF] border border-[#800020]/40 backdrop-blur-sm">
-                            Classic Dishes
-                          </span>
+                          {/* Overlaid Badges */}
+                          <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                            <span className="text-[10px] tracking-widest uppercase font-mono font-semibold px-2.5 py-0.5 rounded-full bg-black/75 text-[#FFFFFF] border border-[#800020]/40 backdrop-blur-sm">
+                              Classic Dishes
+                            </span>
 
-                          <div className="flex items-center space-x-1.5">
+                            <div className="flex items-center space-x-1.5">
+                              {isFeatured && (
+                                <span
+                                  className="bg-[#800020]/90 text-white p-1 rounded-full border border-[#A51C30]/50 backdrop-blur-sm"
+                                  title="Chef's Favourite"
+                                >
+                                  <Sparkles className="w-3.5 h-3.5" />
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Overlaid Price Range */}
+                          <div className="absolute bottom-3 right-3">
+                            <span className="font-serif text-base sm:text-lg font-bold text-white bg-black/80 px-2.5 py-0.5 rounded-md border border-[#800020]/40 shadow">
+                              {priceRangeLabel}
+                            </span>
+                          </div>
+
+                          {/* Hover Trigger */}
+                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
+                            <span className="px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold uppercase tracking-wider flex items-center space-x-1 shadow-md">
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Select Options</span>
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          onClick={() =>
+                            openClassicModal({
+                              pricing,
+                              description,
+                              visualMeta,
+                            })
+                          }
+                          className="px-5 pt-5 pb-1 flex items-center justify-between gap-3 cursor-pointer"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <span className="text-[10px] tracking-widest uppercase font-mono font-semibold text-[#F5B8C3]">
+                              Classic Dishes
+                            </span>
                             {isFeatured && (
                               <span
-                                className="bg-[#800020]/90 text-white p-1 rounded-full border border-[#A51C30]/50 backdrop-blur-sm"
+                                className="bg-[#800020]/80 text-white p-1 rounded-full border border-[#A51C30]/40"
                                 title="Chef's Favourite"
                               >
-                                <Sparkles className="w-3.5 h-3.5" />
+                                <Sparkles className="w-3 h-3" />
                               </span>
                             )}
                           </div>
-                        </div>
-
-                        {/* Overlaid Price Range */}
-                        <div className="absolute bottom-3 right-3">
-                          <span className="font-serif text-base sm:text-lg font-bold text-white bg-black/80 px-2.5 py-0.5 rounded-md border border-[#800020]/40 shadow">
+                          <span className="font-serif text-base sm:text-lg font-bold text-white shrink-0">
                             {priceRangeLabel}
                           </span>
                         </div>
-
-                        {/* Hover Trigger */}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
-                          <span className="px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold uppercase tracking-wider flex items-center space-x-1 shadow-md">
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Select Options</span>
-                          </span>
-                        </div>
-                      </div>
+                      )}
 
                       {/* Dish Text Content */}
                       <div className="p-5 flex-1 flex flex-col justify-between">
@@ -684,60 +714,92 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                     key={item.id}
                     className="dish-card rounded-2xl overflow-hidden flex flex-col justify-between group shadow-xl"
                   >
-                    {/* Dish Culinary Photo */}
-                    <div
-                      onClick={() => openDishModal({ item, meta: visualMeta })}
-                      className="relative h-48 overflow-hidden cursor-pointer bg-[#0D0D0D]"
-                    >
-                      <img
-                        src={visualMeta.imageUrl}
-                        alt={item.name}
-                        className="w-full h-full object-cover object-center transform group-hover:scale-106 transition-transform duration-500"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/30" />
+                    {/* Dish Culinary Photo (shown only if dish has a photo) */}
+                    {visualMeta.imageUrl ? (
+                      <div
+                        onClick={() => openDishModal({ item, meta: visualMeta })}
+                        className="relative h-48 overflow-hidden cursor-pointer bg-[#0D0D0D]"
+                      >
+                        <img
+                          src={visualMeta.imageUrl}
+                          alt={item.name}
+                          className="w-full h-full object-cover object-center transform group-hover:scale-106 transition-transform duration-500"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-black/30" />
 
-                      {/* Overlaid Badges */}
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                        <span className="text-[10px] tracking-widest uppercase font-mono font-semibold px-2.5 py-0.5 rounded-full bg-black/75 text-[#FFFFFF] border border-[#800020]/40 backdrop-blur-sm">
-                          {item.categoryName}
-                        </span>
+                        {/* Overlaid Badges */}
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                          <span className="text-[10px] tracking-widest uppercase font-mono font-semibold px-2.5 py-0.5 rounded-full bg-black/75 text-[#FFFFFF] border border-[#800020]/40 backdrop-blur-sm">
+                            {item.categoryName}
+                          </span>
 
-                        <div className="flex items-center space-x-1.5">
+                          <div className="flex items-center space-x-1.5">
+                            {item.isVegetarian && (
+                              <span
+                                className="bg-emerald-950/80 text-emerald-400 p-1 rounded-full border border-emerald-500/40 backdrop-blur-sm"
+                                title="Vegetarian"
+                              >
+                                <Leaf className="w-3.5 h-3.5" />
+                              </span>
+                            )}
+                            {item.isChefsSpecial && (
+                              <span
+                                className="bg-[#800020]/90 text-white p-1 rounded-full border border-[#A51C30]/50 backdrop-blur-sm"
+                                title="Chef's Special"
+                              >
+                                <Sparkles className="w-3.5 h-3.5" />
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Overlaid Price */}
+                        <div className="absolute bottom-3 right-3">
+                          <span className="font-serif text-xl font-bold text-white bg-black/80 px-2.5 py-0.5 rounded-md border border-[#800020]/40 shadow">
+                            £{item.price.toFixed(2)}
+                          </span>
+                        </div>
+
+                        {/* Hover Trigger */}
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
+                          <span className="px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold uppercase tracking-wider flex items-center space-x-1 shadow-md">
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View Details</span>
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        onClick={() => openDishModal({ item, meta: visualMeta })}
+                        className="px-5 pt-5 pb-1 flex items-center justify-between gap-3 cursor-pointer"
+                      >
+                        <div className="flex items-center space-x-2 min-w-0">
+                          <span className="text-[10px] tracking-widest uppercase font-mono font-semibold text-[#F5B8C3] truncate">
+                            {item.categoryName}
+                          </span>
                           {item.isVegetarian && (
                             <span
-                              className="bg-emerald-950/80 text-emerald-400 p-1 rounded-full border border-emerald-500/40 backdrop-blur-sm"
+                              className="bg-emerald-950/80 text-emerald-400 p-1 rounded-full border border-emerald-500/40 shrink-0"
                               title="Vegetarian"
                             >
-                              <Leaf className="w-3.5 h-3.5" />
+                              <Leaf className="w-3 h-3" />
                             </span>
                           )}
                           {item.isChefsSpecial && (
                             <span
-                              className="bg-[#800020]/90 text-white p-1 rounded-full border border-[#A51C30]/50 backdrop-blur-sm"
+                              className="bg-[#800020]/90 text-white p-1 rounded-full border border-[#A51C30]/50 shrink-0"
                               title="Chef's Special"
                             >
-                              <Sparkles className="w-3.5 h-3.5" />
+                              <Sparkles className="w-3 h-3" />
                             </span>
                           )}
                         </div>
-                      </div>
-
-                      {/* Overlaid Price */}
-                      <div className="absolute bottom-3 right-3">
-                        <span className="font-serif text-xl font-bold text-white bg-black/80 px-2.5 py-0.5 rounded-md border border-[#800020]/40 shadow">
+                        <span className="font-serif text-xl font-bold text-white shrink-0">
                           £{item.price.toFixed(2)}
                         </span>
                       </div>
-
-                      {/* Hover Trigger */}
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
-                        <span className="px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold uppercase tracking-wider flex items-center space-x-1 shadow-md">
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>View Details</span>
-                        </span>
-                      </div>
-                    </div>
+                    )}
 
                     {/* Dish Text Content */}
                     <div className="p-5 flex-1 flex flex-col justify-between">
@@ -840,23 +902,34 @@ export const MenuPage: React.FC<MenuPageProps> = ({
               <X className="w-5 h-5" />
             </button>
 
-            {/* High-Resolution Photo */}
-            <div className="relative h-64 sm:h-72 w-full overflow-hidden">
-              <img
-                src={selectedDish.meta.imageUrl}
-                alt={selectedDish.item.name}
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-6 right-6">
+            {/* High-Resolution Photo (shown only if dish has a photo) */}
+            {selectedDish.meta.imageUrl ? (
+              <div className="relative h-64 sm:h-72 w-full overflow-hidden">
+                <img
+                  src={selectedDish.meta.imageUrl}
+                  alt={selectedDish.item.name}
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-6 right-6">
+                  <span className="text-[10px] tracking-widest uppercase font-mono text-[#F5B8C3] font-semibold">
+                    {selectedDish.item.categoryName}
+                  </span>
+                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                    {selectedDish.item.name}
+                  </h3>
+                </div>
+              </div>
+            ) : (
+              <div className="p-6 pr-16 pb-2">
                 <span className="text-[10px] tracking-widest uppercase font-mono text-[#F5B8C3] font-semibold">
                   {selectedDish.item.categoryName}
                 </span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
                   {selectedDish.item.name}
                 </h3>
               </div>
-            </div>
+            )}
 
             {/* Modal Body */}
             <div className="p-6 space-y-4">
