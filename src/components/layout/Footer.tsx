@@ -17,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({ info, onNavigate, onOpenBooking 
   };
 
   return (
-    <footer className="bg-[#100C0E] border-t border-[#A51C30]/25 text-[#E2DDD7] text-left pt-16 pb-12">
+    <footer className="bg-[#100C0E] border-t border-[#A51C30]/25 text-[#E2DDD7] text-left pt-16 pb-28 lg:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main 4-Column Grid */}

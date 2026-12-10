@@ -81,9 +81,11 @@ import {
   ArrowLeft,
   Mail,
   Upload,
+  FileDown,
 } from 'lucide-react';
 import { getDishVisualMeta } from '../../utils/menuImageResolver';
 import { resolveAssetUrl } from '../../utils/imagePath';
+import { downloadOrderKitchenPdf } from '../../utils/orderPdf';
 
 function compressImageFile(file: File, maxWidth = 800, quality = 0.82): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -591,6 +593,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
     }
   };
 
+  const handleDownloadOrderPdf = (order: Order) => {
+    try {
+      downloadOrderKitchenPdf(order, restaurantInfo);
+      triggerToast(`Kitchen PDF downloaded for Order #${order.orderId}`);
+    } catch (err: any) {
+      console.error('Kitchen PDF generation error:', err);
+      alert(err?.message || 'Failed to generate Kitchen PDF');
+    }
+  };
+
   const handleUpdateReservationStatus = async (resId: string, status: Reservation['status']) => {
     try {
       await updateReservationStatus(resId, status);
@@ -946,6 +958,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
             </div>
 
             <div className="flex items-center space-x-2 shrink-0 self-end sm:self-auto">
+              {liveAlert.type === 'order' && orders.find((o) => o.orderId === liveAlert.id) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const matched = orders.find((o) => o.orderId === liveAlert.id);
+                    if (matched) handleDownloadOrderPdf(matched);
+                  }}
+                  className="px-3.5 py-2 bg-[#161114] hover:bg-[#292025] text-[#F5B8C3] hover:text-white border border-[#A51C30]/60 font-bold text-xs uppercase tracking-wider rounded-xl shadow-md flex items-center space-x-1.5 transition-all cursor-pointer"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>Kitchen PDF</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1042,11 +1067,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
                         </p>
                       )}
                     </div>
-                    <div className="text-right shrink-0">
+                    <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
                       <p className="font-bold text-[#F5F1EA]">£{ord.totalAmount.toFixed(2)}</p>
                       <span className="text-[10px] px-2 py-0.5 rounded bg-blue-950 text-blue-300 capitalize">
                         {ord.orderStatus}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadOrderPdf(ord)}
+                        className="px-2 py-1 rounded bg-[#26171E] hover:bg-[#800020] text-[#F5B8C3] hover:text-white border border-[#A51C30]/50 text-[10px] font-semibold uppercase tracking-wider flex items-center space-x-1 transition-colors cursor-pointer"
+                        title={`Download Kitchen PDF for Order #${ord.orderId}`}
+                      >
+                        <FileDown className="w-3 h-3" />
+                        <span>PDF</span>
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -1165,6 +1199,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
                             REFUNDED
                           </span>
                         )}
+
+                        {/* Download Kitchen Ticket PDF Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadOrderPdf(order)}
+                          className="px-3 py-1 rounded bg-[#800020] hover:bg-[#9B1130] text-white border border-[#E23D5B]/60 text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer shadow-sm"
+                          title={`Download printable Kitchen PDF for Order #${order.orderId}`}
+                        >
+                          <FileDown className="w-3.5 h-3.5 text-[#F5B8C3]" />
+                          <span>Download Kitchen PDF</span>
+                        </button>
 
                         {/* Individual Delete Order Button */}
                         <button

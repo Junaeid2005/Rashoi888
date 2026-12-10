@@ -26,6 +26,7 @@ import { UserModal } from './components/auth/UserModal';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AdminGlobalNotifier } from './components/admin/AdminGlobalNotifier';
 import { Footer } from './components/layout/Footer';
+import { MobileStickyActionBar } from './components/layout/MobileStickyActionBar';
 import {
   seedInitialDataIfNeeded,
   getCategories,
@@ -81,8 +82,18 @@ function MainApp() {
   const cartOpenedByHistoryRef = useRef(false);
   const ignoreNextPopStateRef = useRef(false);
   const [adminInitialTab, setAdminInitialTab] = useState<string | undefined>(undefined);
+  const [showMobileStickyBar, setShowMobileStickyBar] = useState(false);
 
-  const { isCartOpen, setIsCartOpen } = useCart();
+  const { isCartOpen, setIsCartOpen, itemCount } = useCart();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowMobileStickyBar(window.scrollY > 150);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // URL query handling for Stripe returns
   const [paymentNotice, setPaymentNotice] = useState<{ type: 'cancelled' | 'success'; message: string } | null>(null);
@@ -314,6 +325,22 @@ function MainApp() {
     }
   };
 
+  const handleStickyOrderNow = () => {
+    if (!MAINTENANCE_MODE && currentView === 'menu' && itemCount > 0) {
+      setIsCartOpen(true);
+      return;
+    }
+    navigateToView('menu');
+  };
+
+  const isMobileStickyBarVisible =
+    showMobileStickyBar &&
+    !isAdmin &&
+    !mobileMenuOpen &&
+    !isCartOpen &&
+    !userModalOpen &&
+    !completedOrder;
+
   const handleOpenUserModal = (tab: 'reservations' | 'orders' = 'reservations') => {
     setUserModalTab(tab);
     setUserModalOpen(true);
@@ -487,7 +514,16 @@ function MainApp() {
       <CartDrawer onOrderSuccess={handleOrderSuccess} onCloseCart={handleCloseCart} />
 
       {/* Floating Cart & Quick Checkout Bar */}
-      <FloatingCartBar />
+      <FloatingCartBar hasMobileBottomBar={isMobileStickyBarVisible} />
+
+      {/* Sticky Bottom Book & Order Bar for Phone & Tablet on Scroll */}
+      <MobileStickyActionBar
+        isVisible={isMobileStickyBarVisible}
+        currentView={currentView}
+        itemCount={itemCount}
+        onBookTable={handleOpenBooking}
+        onOrderNow={handleStickyOrderNow}
+      />
 
       {/* Order Success Receipt Modal */}
       <OrderSuccessModal
@@ -504,7 +540,11 @@ function MainApp() {
 
       {/* Accidental Exit Cushion Toast on Home Screen */}
       {showExitToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div
+          className={`fixed left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200 ${
+            isMobileStickyBarVisible ? 'bottom-24 lg:bottom-6' : 'bottom-6'
+          }`}
+        >
           <div className="px-5 py-3 rounded-full bg-[#181114]/95 border border-[#800020] text-white text-xs font-medium shadow-2xl flex items-center space-x-2.5 backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-[#E23D5B] animate-pulse"></span>
             <span>Press back again to exit website</span>

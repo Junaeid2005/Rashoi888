@@ -4,14 +4,22 @@ import { useAuth } from '../../context/AuthContext';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
 import { MAINTENANCE_MODE } from '../../config/maintenance';
 
-export const FloatingCartBar: React.FC = () => {
+interface FloatingCartBarProps {
+  hasMobileBottomBar?: boolean;
+}
+
+export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hasMobileBottomBar = false }) => {
   const { itemCount, total, isCartOpen, setIsCartOpen } = useCart();
   const { isAdmin } = useAuth();
 
   if (MAINTENANCE_MODE || isAdmin || itemCount === 0 || isCartOpen) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-md w-[92%] sm:w-auto animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <div
+      className={`fixed left-1/2 -translate-x-1/2 z-40 max-w-md w-[92%] sm:w-auto animate-in fade-in slide-in-from-bottom-4 duration-300 transition-all ${
+        hasMobileBottomBar ? 'bottom-[82px] lg:bottom-6' : 'bottom-6'
+      }`}
+    >
       <div className="flex items-center justify-between sm:justify-start space-x-3 sm:space-x-5 px-5 py-3 rounded-full bg-[#1F181C]/95 border border-[#A51C30]/60 text-white shadow-2xl backdrop-blur-md shadow-[#800020]/25">
         
         {/* Cart Item Count & Total */}
