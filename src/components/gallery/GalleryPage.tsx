@@ -33,24 +33,24 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ items }) => {
           </h1>
           <div className="w-16 h-0.5 bg-[#800020] mx-auto my-4" />
           <p className="text-[#E2DDD7] text-sm sm:text-base font-normal leading-relaxed">
-            Immerse yourself in the culinary artistry, charcoal tandoor craftsmanship, and candlelit ambiance of our Windlesham restaurant.
+            Step inside our Windlesham dining room — handcrafted interiors, signature tableside hospitality, and traditional Indian dining since 1989.
           </p>
         </div>
 
         {/* Category Filters */}
         {categories.length > 2 && (
-          <div className="flex justify-center space-x-3 mb-10 overflow-x-auto pb-2">
+          <div className="flex flex-wrap justify-center gap-2.5 mb-10 pb-2">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                   activeCategory === cat
                     ? 'bg-[#800020] text-white shadow-lg shadow-[#800020]/30'
                     : 'bg-[#1F181C] text-[#E2DDD7] hover:text-white border border-[#A51C30]/30'
                 }`}
               >
-                {cat}
+                {cat === 'all' ? 'All Photos' : cat}
               </button>
             ))}
           </div>
@@ -67,9 +67,9 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ items }) => {
               <img
                 src={resolveAssetUrl(item.imageUrl)}
                 alt={item.title}
-                className="w-full h-full object-cover transform group-hover:scale-106 transition-transform duration-700 brightness-95"
+                className="w-full h-full object-cover object-center transform group-hover:scale-106 transition-transform duration-700 brightness-95"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
                 <span className="text-[10px] tracking-widest uppercase text-[#F5B8C3] font-mono font-semibold">
                   {item.category || 'Rashoi Kitchen'}
                 </span>

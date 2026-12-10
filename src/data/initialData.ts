@@ -335,28 +335,28 @@ export const INITIAL_REVIEWS: Review[] = [
 
 export const INITIAL_GALLERY: GalleryItem[] = [
   {
-    id: 'gal-1',
-    title: 'Royal Table Spread',
-    imageUrl: '/images/rashoi_hero_cuisine_1794139786997.jpg',
-    category: 'Cuisine',
+    id: 'gal-v2-1',
+    title: 'Sunlit Dining Room & Golden Booths',
+    imageUrl: '/assets/aistudio/Gallery_X_bf2b3da7.jpeg',
+    category: 'Dining Room',
     isPublished: true,
     order: 1,
     createdAt: new Date().toISOString()
   },
   {
-    id: 'gal-2',
-    title: 'Intimate Candlelit Dining Room',
-    imageUrl: '/images/rashoi_interior_dining_1794139799818.jpg',
+    id: 'gal-v2-2',
+    title: 'Signature Honeycomb Mirror Wall & Bar',
+    imageUrl: '/assets/aistudio/Gallery_4_91889db6.jpeg',
     category: 'Ambience',
     isPublished: true,
     order: 2,
     createdAt: new Date().toISOString()
   },
   {
-    id: 'gal-3',
-    title: 'Sizzling Charcoal Tandoor Platter',
-    imageUrl: '/images/rashoi_signature_dish_1794139812970.jpg',
-    category: 'Tandoor',
+    id: 'gal-v2-3',
+    title: 'Illuminated Rashoi Wall & Curated Menu',
+    imageUrl: '/assets/aistudio/Gallery_3_e56ca062.jpeg',
+    category: 'Interior & Menu',
     isPublished: true,
     order: 3,
     createdAt: new Date().toISOString()

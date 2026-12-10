@@ -659,18 +659,36 @@ export async function deleteReview(id: string): Promise<void> {
 }
 
 // ================= GALLERY =================
+const LEGACY_GALLERY_IDS = new Set(['gal-1', 'gal-2', 'gal-3']);
+const LEGACY_GALLERY_IMAGE_URLS = new Set([
+  '/images/rashoi_hero_cuisine_1794139786997.jpg',
+  '/images/rashoi_interior_dining_1794139799818.jpg',
+  '/images/rashoi_signature_dish_1794139812970.jpg',
+]);
+
 export async function getGallery(): Promise<GalleryItem[]> {
   try {
     const q = query(collection(db, GALLERY_COL), orderBy('order', 'asc'));
     const snapshot = await getDocs(q);
     if (snapshot.empty) return INITIAL_GALLERY;
-    return snapshot.docs.map(doc => {
-      const item = doc.data() as GalleryItem;
-      return {
-        ...item,
-        imageUrl: resolveAssetUrl(item.imageUrl),
-      };
-    });
+
+    const currentItems = snapshot.docs
+      .map((doc) => {
+        const item = doc.data() as GalleryItem;
+        const resolvedUrl = resolveAssetUrl(item.imageUrl);
+        return {
+          ...item,
+          imageUrl: resolvedUrl,
+        };
+      })
+      .filter(
+        (item) =>
+          !LEGACY_GALLERY_IDS.has(item.id) &&
+          !LEGACY_GALLERY_IMAGE_URLS.has(item.imageUrl)
+      );
+
+    if (currentItems.length === 0) return INITIAL_GALLERY;
+    return currentItems;
   } catch (error) {
     try {
       handleFirestoreError(error, OperationType.LIST, GALLERY_COL);
