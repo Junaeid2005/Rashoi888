@@ -38,7 +38,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({ order, onC
         <div className="text-center space-y-3 mb-6">
           <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
             <img
-              src="/images/rashoi_official_logo.png"
+              src="/images/rashoi_official_logo.png?v=2"
               alt="Rashoi Official Emblem"
               className="w-full h-full object-contain filter drop-shadow-[0_4px_16px_rgba(165,28,48,0.4)]"
             />

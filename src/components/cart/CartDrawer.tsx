@@ -24,9 +24,10 @@ import { MAINTENANCE_MODE } from '../../config/maintenance';
 
 interface CartDrawerProps {
   onOrderSuccess: (order: Order) => void;
+  onCloseCart?: () => void;
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({ onOrderSuccess }) => {
+export const CartDrawer: React.FC<CartDrawerProps> = ({ onOrderSuccess, onCloseCart }) => {
   const {
     items,
     isCartOpen,
@@ -72,8 +73,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onOrderSuccess }) => {
   const stripeActive = isStripeOnlinePaymentActive();
 
   const handleCloseCart = () => {
-    setIsCartOpen(false);
     setIsCheckingOut(false);
+    if (onCloseCart) {
+      onCloseCart();
+      return;
+    }
+    setIsCartOpen(false);
     if (window.history.state?.overlay === 'cart') {
       window.history.back();
     }

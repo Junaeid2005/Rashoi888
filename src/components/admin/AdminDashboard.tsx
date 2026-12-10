@@ -725,7 +725,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToSite, 
               <div className="flex items-center space-x-3">
                 <div className="w-9 h-9 shrink-0 flex items-center justify-center">
                   <img
-                    src="/images/rashoi_official_logo.png"
+                    src="/images/rashoi_official_logo.png?v=2"
                     alt="Rashoi Logo"
                     className="w-full h-full object-contain filter drop-shadow-sm"
                   />

@@ -25,20 +25,20 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-5 flex items-center justify-center">
             <img
-              src="/images/rashoi_official_logo.png"
+              src="/images/rashoi_official_logo.png?v=2"
               alt="Rashoi Authentic Restaurant Emblem"
               className="w-full h-full object-contain filter drop-shadow-[0_8px_20px_rgba(165,28,48,0.45)]"
             />
           </div>
           <span className="text-xs uppercase tracking-[0.28em] text-[#E23D5B] font-semibold font-sans">
-            OUR STORY & TRADITION
+            OUR STORY &amp; TRADITION • ESTABLISHED 1989
           </span>
           <h1 className="font-serif text-4xl sm:text-6xl font-bold text-[#FFFFFF] tracking-tight mt-2">
             The Indian Kitchen
           </h1>
           <div className="w-16 h-0.5 bg-[#800020] mx-auto my-4" />
           <p className="text-[#E2DDD7] text-sm sm:text-base font-normal leading-relaxed">
-            Centuries of culinary evolution brought to life at 58 Updown Hill, Windlesham.
+            Serving authentic Indian culinary heritage in Windlesham since 1989 — 58 Updown Hill, Windlesham.
           </p>
         </div>
 

@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import {
-  UtensilsCrossed,
   ShoppingBag,
   User as UserIcon,
   Menu as MenuIcon,
@@ -22,6 +21,9 @@ interface NavbarProps {
   onOpenBooking: () => void;
   onOpenUserModal: () => void;
   onOpenOrders?: () => void;
+  mobileMenuOpen: boolean;
+  onOpenMobileMenu: () => void;
+  onCloseMobileMenu: (options?: { skipHistoryBack?: boolean }) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -30,13 +32,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenBooking,
   onOpenUserModal,
   onOpenOrders,
+  mobileMenuOpen,
+  onOpenMobileMenu,
+  onCloseMobileMenu,
 }) => {
   const { user, isAdmin, signInWithGoogle, signOut } = useAuth();
   const { itemCount, setIsCartOpen } = useCart();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const mobileMenuPushedRef = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,32 +48,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  // Listen for phone back button while mobile menu drawer is open
-  useEffect(() => {
-    const handlePopState = () => {
-      if (mobileMenuOpen) {
-        mobileMenuPushedRef.current = false;
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [mobileMenuOpen]);
-
-  const openMobileMenu = () => {
-    setMobileMenuOpen(true);
-    mobileMenuPushedRef.current = true;
-    window.history.pushState({ overlay: 'mobileMenu', view: currentView }, '', window.location.hash);
-  };
-
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-    if (mobileMenuPushedRef.current && window.history.state?.overlay === 'mobileMenu') {
-      mobileMenuPushedRef.current = false;
-      window.history.back();
-    }
-  };
 
   const navLinks = [
     { id: 'home', label: 'Home' },
@@ -83,7 +60,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleNavClick = (viewId: string) => {
     if (mobileMenuOpen) {
-      closeMobileMenu();
+      // Never call window.history.back() right before navigating, or queued popstate will revert currentView
+      onCloseMobileMenu({ skipHistoryBack: true });
     }
     setCurrentView(viewId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -126,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
               <img
-                src="/images/rashoi_official_logo.png"
+                src="/images/rashoi_official_logo.png?v=2"
                 alt="Rashoi Official Logo"
                 className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(165,28,48,0.35)]"
               />
@@ -310,11 +288,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            {/* Mobile Hamburger Toggle */}
+            {/* Mobile & Tablet Hamburger Toggle */}
             <button
-              onClick={() => (mobileMenuOpen ? closeMobileMenu() : openMobileMenu())}
+              type="button"
+              onClick={() => (mobileMenuOpen ? onCloseMobileMenu() : onOpenMobileMenu())}
               aria-label="Toggle navigation"
-              className="lg:hidden p-2 text-[#FFFFFF] hover:text-[#A51C30]"
+              className="lg:hidden p-2 text-[#FFFFFF] hover:text-[#A51C30] cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
             </button>
@@ -322,16 +301,22 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Mobile Slide-in Drawer */}
+      {/* Mobile & Tablet Slide-in Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden bg-black/85 backdrop-blur-md">
-          <div className="fixed inset-y-0 right-0 max-w-xs w-full bg-[#161114] border-l border-[#800020]/30 p-6 shadow-2xl flex flex-col justify-between">
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-black/85 backdrop-blur-md"
+          onClick={() => onCloseMobileMenu()}
+        >
+          <div
+            className="fixed inset-y-0 right-0 max-w-xs w-full bg-[#161114] border-l border-[#800020]/30 p-6 shadow-2xl flex flex-col justify-between overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-[#292025]">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 shrink-0 flex items-center justify-center">
                     <img
-                      src="/images/rashoi_official_logo.png"
+                      src="/images/rashoi_official_logo.png?v=2"
                       alt="Rashoi Official Logo"
                       className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(165,28,48,0.35)]"
                     />
@@ -346,22 +331,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
                 </div>
                 <button
-                  onClick={closeMobileMenu}
-                  className="p-1 text-[#858078] hover:text-[#FFFFFF]"
+                  type="button"
+                  onClick={() => onCloseMobileMenu()}
+                  aria-label="Close navigation menu"
+                  className="p-2 text-[#858078] hover:text-[#FFFFFF] cursor-pointer"
                 >
                   <X className="w-6 h-6" />
                 </button>
               </div>
 
-              <div className="flex flex-col space-y-4 py-8">
+              <div className="flex flex-col space-y-2 py-6">
                 {navLinks.map((link) => (
                   <button
                     key={link.id}
+                    type="button"
                     onClick={() => handleNavClick(link.id)}
-                    className={`text-left text-lg font-serif transition-colors py-1 ${
+                    className={`w-full text-left text-lg font-serif transition-colors py-2.5 cursor-pointer rounded-lg ${
                       currentView === link.id
-                        ? 'text-[#FFFFFF] font-semibold border-l-2 border-[#A51C30] pl-3'
-                        : 'text-[#D4CDC5] hover:text-[#FFFFFF] pl-3'
+                        ? 'text-[#FFFFFF] font-semibold border-l-2 border-[#A51C30] pl-3 bg-[#1E1519]'
+                        : 'text-[#D4CDC5] hover:text-[#FFFFFF] hover:bg-[#1B1317] pl-3'
                     }`}
                   >
                     {link.label}
@@ -370,11 +358,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {user && (
                   <button
+                    type="button"
                     onClick={() => {
-                      setMobileMenuOpen(false);
+                      onCloseMobileMenu({ skipHistoryBack: true });
                       onOpenUserModal();
                     }}
-                    className="text-left text-sm text-[#F5B8C3] hover:text-white pl-3 pt-4 border-t border-[#292025]"
+                    className="w-full text-left text-sm text-[#F5B8C3] hover:text-white pl-3 py-3 mt-2 border-t border-[#292025] cursor-pointer"
                   >
                     My Bookings & Orders
                   </button>
@@ -383,11 +372,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* If user is admin, allow discreet navigation to admin dashboard */}
                 {isAdmin && (
                   <button
+                    type="button"
                     onClick={() => {
-                      setMobileMenuOpen(false);
+                      onCloseMobileMenu({ skipHistoryBack: true });
                       setCurrentView('admin');
                     }}
-                    className="text-left text-sm text-[#E23D5B] pl-3 font-semibold hover:text-[#FFFFFF]"
+                    className="w-full text-left text-sm text-[#E23D5B] pl-3 py-2 font-semibold hover:text-[#FFFFFF] cursor-pointer"
                   >
                     Admin Dashboard
                   </button>
@@ -398,8 +388,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="space-y-4 pt-6 border-t border-[#222222]">
               {!user ? (
                 <button
+                  type="button"
                   onClick={() => {
-                    closeMobileMenu();
+                    onCloseMobileMenu({ skipHistoryBack: true });
                     signInWithGoogle();
                   }}
                   className="w-full py-3 px-4 text-center text-xs tracking-wider uppercase font-semibold text-[#FFFFFF] border border-[#800020]/40 rounded-lg bg-[#141414] hover:bg-[#1a1a1a] transition-colors cursor-pointer"
@@ -408,11 +399,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    onCloseMobileMenu({ skipHistoryBack: true });
                     signOut();
                   }}
-                  className="w-full py-2.5 px-4 text-center text-xs text-red-400 hover:text-red-300 transition-colors"
+                  className="w-full py-2.5 px-4 text-center text-xs text-red-400 hover:text-red-300 transition-colors cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -420,20 +412,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {isAdmin ? (
                 <button
+                  type="button"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    onCloseMobileMenu({ skipHistoryBack: true });
                     setCurrentView('admin');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="w-full py-3.5 bg-[#800020] hover:bg-[#9B1130] font-semibold text-xs tracking-widest uppercase rounded-lg shadow-lg text-white flex items-center justify-center space-x-2 border border-[#A51C30]/50"
+                  className="w-full py-3.5 bg-[#800020] hover:bg-[#9B1130] font-semibold text-xs tracking-widest uppercase rounded-lg shadow-lg text-white flex items-center justify-center space-x-2 border border-[#A51C30]/50 cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4 text-[#F5B8C3]" />
                   <span>Go to Admin Dashboard</span>
                 </button>
               ) : MAINTENANCE_MODE ? (
                 <button
+                  type="button"
                   onClick={() => {
-                    closeMobileMenu();
+                    onCloseMobileMenu({ skipHistoryBack: true });
                     onOpenBooking();
                   }}
                   className="w-full py-3.5 bg-[#24181D] hover:bg-[#312027] border border-amber-400/40 font-semibold text-xs tracking-widest uppercase rounded-lg shadow-lg text-amber-200 flex items-center justify-center space-x-2 cursor-pointer"
@@ -443,11 +437,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    onCloseMobileMenu({ skipHistoryBack: true });
                     onOpenBooking();
                   }}
-                  className="w-full py-3.5 nav-burgundy-btn font-semibold text-xs tracking-widest uppercase rounded-lg shadow-lg text-white"
+                  className="w-full py-3.5 nav-burgundy-btn font-semibold text-xs tracking-widest uppercase rounded-lg shadow-lg text-white cursor-pointer"
                 >
                   Book a Table
                 </button>

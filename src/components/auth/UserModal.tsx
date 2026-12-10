@@ -214,7 +214,7 @@ export const UserModal: React.FC<UserModalProps> = ({
             <div className="hidden sm:flex items-center space-x-2 mr-2 pr-3 border-r border-[#2D2228]">
               <div className="w-7 h-7 shrink-0 flex items-center justify-center">
                 <img
-                  src="/images/rashoi_official_logo.png"
+                  src="/images/rashoi_official_logo.png?v=2"
                   alt="Rashoi Logo"
                   className="w-full h-full object-contain filter drop-shadow-sm"
                 />

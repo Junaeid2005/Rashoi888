@@ -69,7 +69,7 @@ function MainApp() {
   const [restaurantInfo, setRestaurantInfo] = useState<RestaurantInfo>(INITIAL_RESTAURANT_INFO);
   const [homepageSettings, setHomepageSettings] = useState<HomepageSettings>(INITIAL_HOMEPAGE_SETTINGS);
 
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userModalOpen, setUserModalOpen] = useState(false);
   const [userModalTab, setUserModalTab] = useState<'reservations' | 'orders'>('orders');
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
@@ -79,6 +79,7 @@ function MainApp() {
   const [showExitToast, setShowExitToast] = useState(false);
   const exitToastTimerRef = useRef<any>(null);
   const cartOpenedByHistoryRef = useRef(false);
+  const ignoreNextPopStateRef = useRef(false);
   const [adminInitialTab, setAdminInitialTab] = useState<string | undefined>(undefined);
 
   const { isCartOpen, setIsCartOpen } = useCart();
@@ -88,20 +89,24 @@ function MainApp() {
 
   // Unified in-app view navigation with full browser history support
   const navigateToView = (view: string, options?: { replace?: boolean; adminTab?: string }) => {
-    // If already on the view and tab, just scroll top
-    if (view === currentView && (!options?.adminTab || options.adminTab === adminInitialTab)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
+    const hasActiveOverlay = Boolean(window.history.state?.overlay);
     const targetHash = view === 'admin'
       ? (options?.adminTab ? `#admin-${options.adminTab}` : '#admin')
       : (view === 'home' ? '#home' : `#${view}`);
 
-    if (options?.replace) {
-      window.history.replaceState({ view, adminTab: options?.adminTab }, '', targetHash);
+    // If already on the view and tab, clean up any lingering overlay history state and scroll top
+    if (view === currentView && (!options?.adminTab || options.adminTab === adminInitialTab)) {
+      if (hasActiveOverlay) {
+        window.history.replaceState({ view, adminTab: options?.adminTab, isAppActive: true }, '', targetHash);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (options?.replace || hasActiveOverlay) {
+      window.history.replaceState({ view, adminTab: options?.adminTab, isAppActive: true }, '', targetHash);
     } else {
-      window.history.pushState({ view, adminTab: options?.adminTab }, '', targetHash);
+      window.history.pushState({ view, adminTab: options?.adminTab, isAppActive: true }, '', targetHash);
     }
 
     if (view === 'admin' && options?.adminTab) {
@@ -203,20 +208,31 @@ function MainApp() {
   // Comprehensive popstate (Phone / Browser Back Button) handler
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
-      // 1. If Cart Drawer is open, back button cleanly closes it without changing page
+      if (ignoreNextPopStateRef.current) {
+        ignoreNextPopStateRef.current = false;
+        return;
+      }
+
+      // 1. If Mobile/Tablet Drawer is open, back button cleanly closes it without changing page
+      if (mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        return;
+      }
+
+      // 2. If Cart Drawer is open, back button cleanly closes it without changing page
       if (isCartOpen) {
         cartOpenedByHistoryRef.current = true;
         setIsCartOpen(false);
         return;
       }
 
-      // 2. If User Modal is open, back button cleanly closes it
+      // 3. If User Modal is open, back button cleanly closes it
       if (userModalOpen) {
         setUserModalOpen(false);
         return;
       }
 
-      // 3. If Order Success Modal is open, back button closes it
+      // 4. If Order Success Modal is open, back button closes it
       if (completedOrder) {
         setCompletedOrder(null);
         return;
@@ -259,13 +275,33 @@ function MainApp() {
         }
       }
 
-      setCurrentView(nextView);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (nextView !== currentView) {
+        setCurrentView(nextView);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [isCartOpen, userModalOpen, completedOrder, currentView, setIsCartOpen]);
+  }, [mobileMenuOpen, isCartOpen, userModalOpen, completedOrder, currentView, setIsCartOpen]);
+
+  const handleOpenMobileMenu = () => {
+    setMobileMenuOpen(true);
+    window.history.pushState({ overlay: 'mobileMenu', view: currentView }, '', window.location.hash);
+  };
+
+  const handleCloseMobileMenu = (options?: { skipHistoryBack?: boolean }) => {
+    setMobileMenuOpen(false);
+    if (window.history.state?.overlay === 'mobileMenu') {
+      if (options?.skipHistoryBack) {
+        const targetHash = currentView === 'home' ? '#home' : `#${currentView}`;
+        window.history.replaceState({ view: currentView, isAppActive: true }, '', targetHash);
+      } else {
+        ignoreNextPopStateRef.current = true;
+        window.history.back();
+      }
+    }
+  };
 
   const handleOpenBooking = () => {
     if (currentView !== 'home') {
@@ -281,12 +317,25 @@ function MainApp() {
   const handleOpenUserModal = (tab: 'reservations' | 'orders' = 'reservations') => {
     setUserModalTab(tab);
     setUserModalOpen(true);
-    window.history.pushState({ overlay: 'userModal', view: currentView }, '', window.location.hash);
+    if (window.history.state?.overlay === 'mobileMenu') {
+      window.history.replaceState({ overlay: 'userModal', view: currentView }, '', window.location.hash);
+    } else {
+      window.history.pushState({ overlay: 'userModal', view: currentView }, '', window.location.hash);
+    }
   };
 
   const handleCloseUserModal = () => {
     setUserModalOpen(false);
     if (window.history.state?.overlay === 'userModal') {
+      ignoreNextPopStateRef.current = true;
+      window.history.back();
+    }
+  };
+
+  const handleCloseCart = () => {
+    setIsCartOpen(false);
+    if (window.history.state?.overlay === 'cart') {
+      ignoreNextPopStateRef.current = true;
       window.history.back();
     }
   };
@@ -299,6 +348,7 @@ function MainApp() {
   const handleCloseCompletedOrder = () => {
     setCompletedOrder(null);
     if (window.history.state?.overlay === 'orderSuccess') {
+      ignoreNextPopStateRef.current = true;
       window.history.back();
     }
   };
@@ -342,6 +392,9 @@ function MainApp() {
         onOpenBooking={handleOpenBooking}
         onOpenUserModal={() => handleOpenUserModal('reservations')}
         onOpenOrders={() => handleOpenUserModal('orders')}
+        mobileMenuOpen={mobileMenuOpen}
+        onOpenMobileMenu={handleOpenMobileMenu}
+        onCloseMobileMenu={handleCloseMobileMenu}
       />
 
       {/* Stripe Payment Notification Banner if returning from Stripe */}
@@ -431,7 +484,7 @@ function MainApp() {
       />
 
       {/* Cart Drawer */}
-      <CartDrawer onOrderSuccess={handleOrderSuccess} />
+      <CartDrawer onOrderSuccess={handleOrderSuccess} onCloseCart={handleCloseCart} />
 
       {/* Floating Cart & Quick Checkout Bar */}
       <FloatingCartBar />

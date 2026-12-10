@@ -1,7 +1,7 @@
 import React from 'react';
 import { HomepageSettings } from '../../types';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowRight, Sparkles, MapPin, Utensils, ShieldAlert, Clock } from 'lucide-react';
+import { ArrowRight, Sparkles, MapPin, Utensils, ShieldAlert, Clock, Award } from 'lucide-react';
 import { resolveAssetUrl } from '../../utils/imagePath';
 import { MAINTENANCE_MODE } from '../../config/maintenance';
 
@@ -38,15 +38,20 @@ export const Hero: React.FC<HeroProps> = ({
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center flex flex-col items-center justify-center space-y-6">
         
         {/* Signature Circular Emblem with Backlight Glow */}
-        <div className="relative group mb-1">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 transition-all duration-300 group-hover:scale-105 flex items-center justify-center">
-            <img
-              src="/images/rashoi_official_logo.png"
-              alt="Rashoi Official Logo Emblem"
-              className="w-full h-full object-contain filter drop-shadow-[0_8px_25px_rgba(165,28,48,0.6)]"
-            />
+        <div className="flex flex-col items-center mb-1">
+          <div className="relative group">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 transition-all duration-300 group-hover:scale-105 flex items-center justify-center">
+              <img
+                src="/images/rashoi_official_logo.png?v=2"
+                alt="Rashoi Official Logo Emblem"
+                className="w-full h-full object-contain filter drop-shadow-[0_8px_25px_rgba(165,28,48,0.6)]"
+              />
+            </div>
+            <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#A51C30]/20 via-amber-400/20 to-[#800020]/30 blur-md -z-10 pointer-events-none" />
           </div>
-          <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#A51C30]/20 via-amber-400/20 to-[#800020]/30 blur-md -z-10 pointer-events-none" />
+          <p className="mt-2.5 text-[11px] uppercase tracking-[0.34em] text-[#F5C6D0] font-semibold">
+            Established 1989
+          </p>
         </div>
 
         {/* Eyebrow Badge in Burgundy */}
@@ -136,7 +141,15 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
 
         {/* Address & Quick Info Banner */}
-        <div className="pt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs text-[#ABA29B] border-t border-[#A51C30]/25 max-w-xl mx-auto w-full">
+        <div className="pt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs text-[#ABA29B] border-t border-[#A51C30]/25 max-w-3xl mx-auto w-full">
+          <div className="flex items-center space-x-2 text-left">
+            <Award className="w-4 h-4 text-[#E23D5B] shrink-0" />
+            <div>
+              <p className="text-[#FFFFFF] font-medium">Heritage</p>
+              <p>Established 1989</p>
+            </div>
+          </div>
+          <div className="hidden sm:block h-8 w-px bg-[#A51C30]/25" />
           <div className="flex items-center space-x-2 text-left">
             <MapPin className="w-4 h-4 text-[#E23D5B] shrink-0" />
             <div>

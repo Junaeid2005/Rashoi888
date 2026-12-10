@@ -15,20 +15,20 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ info }) => {
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="w-16 h-16 mx-auto mb-4 flex items-center justify-center">
             <img
-              src="/images/rashoi_official_logo.png"
+              src="/images/rashoi_official_logo.png?v=2"
               alt="Rashoi Restaurant Emblem"
               className="w-full h-full object-contain filter drop-shadow-[0_4px_12px_rgba(165,28,48,0.35)]"
             />
           </div>
           <span className="text-xs uppercase tracking-[0.28em] text-[#E23D5B] font-semibold font-sans">
-            FIND US IN WINDLESHAM
+            FIND US IN WINDLESHAM • ESTABLISHED 1989
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#FFFFFF] tracking-tight mt-2">
             Visit Rashoi Restaurant
           </h2>
           <div className="w-16 h-0.5 bg-[#800020] mx-auto my-4" />
           <p className="text-[#E2DDD7] text-sm sm:text-base font-normal">
-            Located in the picturesque Surrey village of Windlesham, offering refined dining and takeaway collection.
+            Serving the picturesque Surrey village of Windlesham since 1989, offering refined dining and takeaway collection.
           </p>
         </div>
 
@@ -48,6 +48,9 @@ export const LocationSection: React.FC<LocationSectionProps> = ({ info }) => {
                   <h3 className="font-serif text-lg font-bold text-[#FFFFFF]">
                     {info.name}
                   </h3>
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#E23D5B] font-semibold mt-0.5">
+                    Established 1989
+                  </p>
                   <p className="text-sm text-[#E2DDD7] mt-1 font-normal leading-relaxed">
                     {info.address} <br />
                     {info.city}, {info.county} <br />
