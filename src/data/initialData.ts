@@ -286,7 +286,7 @@ export const INITIAL_HOMEPAGE_SETTINGS: HomepageSettings = {
   heroSupportingText: 'Experience the richness of Indian cuisine, where traditional recipes, authentic spices and exceptional hospitality come together.',
   heroPrimaryBtnText: 'Book a Table',
   heroSecondaryBtnText: 'Explore Menu & Order',
-  heroImageUrl: '/images/rashoi_hero_cuisine_1794139786997.jpg',
+  heroImageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_16.49.59_f251d172.jpeg',
   introHeading: "A Taste of India's Rich Heritage",
   introParagraph1: 'India is a land of culture and tradition, a land of many cuisines. This is not only due to its sheer size, but also due to the impact of various phases in her history.',
   introParagraph2: 'Rashoi or The Indian Kitchen has survived the impact over the centuries, has matured over the years and imbibed the best of all cultures.',

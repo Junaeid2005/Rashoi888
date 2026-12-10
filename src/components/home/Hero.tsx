@@ -22,12 +22,15 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden bg-[#120E10] pt-28 pb-16">
       
-      {/* Background Image: Bright, appetizing, and clearly visible */}
+      {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <img
-          src={resolveAssetUrl(settings.heroImageUrl, '/images/rashoi_hero_cuisine_1794139786997.jpg')}
-          alt="Exquisite Indian Cuisine at Rashoi Restaurant"
-          className="w-full h-full object-cover object-center scale-102 transform duration-[10000ms] brightness-[0.88] contrast-[1.08] saturate-[1.12]"
+          src={resolveAssetUrl(
+            settings.heroImageUrl,
+            '/assets/aistudio/WhatsApp_Image_2026-12-10_at_16.49.59_f251d172.jpeg'
+          )}
+          alt="Rashoi Restaurant Interior Wall Emblem"
+          className="w-full h-full object-cover object-center scale-102 transform duration-[10000ms] brightness-[0.88] contrast-[1.08] saturate-[1.08]"
         />
         {/* Soft ambient overlay ensuring both food visibility and centered text legibility */}
         <div className="absolute inset-0 bg-[#120E10]/65" />

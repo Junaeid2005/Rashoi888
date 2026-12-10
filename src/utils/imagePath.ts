@@ -2,7 +2,7 @@
  * Resolves static image URLs across development and Vercel production environments.
  * Converts old '/src/assets/images/...' references (or raw filenames) to stable '/images/...' paths.
  */
-export function resolveAssetUrl(url?: string | null, fallback: string = '/images/rashoi_hero_cuisine_1794139786997.jpg'): string {
+export function resolveAssetUrl(url?: string | null, fallback: string = '/assets/aistudio/WhatsApp_Image_2026-12-10_at_16.49.59_f251d172.jpeg'): string {
   if (!url || typeof url !== 'string' || !url.trim()) {
     return fallback;
   }

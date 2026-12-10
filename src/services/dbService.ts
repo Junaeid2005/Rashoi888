@@ -938,9 +938,16 @@ export async function getRestaurantSettings() {
     ]);
 
     const rawHome = (homeSnap.exists() ? homeSnap.data() : INITIAL_HOMEPAGE_SETTINGS) as HomepageSettings;
+    const resolvedHeroImg = resolveAssetUrl(
+      rawHome.heroImageUrl,
+      '/assets/aistudio/WhatsApp_Image_2026-12-10_at_16.49.59_f251d172.jpeg'
+    );
     const homepage: HomepageSettings = {
       ...rawHome,
-      heroImageUrl: resolveAssetUrl(rawHome.heroImageUrl, '/images/rashoi_hero_cuisine_1794139786997.jpg'),
+      heroImageUrl:
+        resolvedHeroImg === '/images/rashoi_hero_cuisine_1794139786997.jpg'
+          ? '/assets/aistudio/WhatsApp_Image_2026-12-10_at_16.49.59_f251d172.jpeg'
+          : resolvedHeroImg,
       introImageUrl: resolveAssetUrl(rawHome.introImageUrl, '/images/rashoi_interior_dining_1794139799818.jpg'),
       specialFeatureImageUrl: resolveAssetUrl(rawHome.specialFeatureImageUrl, '/images/rashoi_signature_dish_1794139812970.jpg'),
     };
